@@ -1,0 +1,26 @@
+version: '3.8'
+services:
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:latest
+    ports:
+      - "5001:5001"
+    command: mlflow server --host 0.0.0.0 --port 5001 --backend-store-uri file:///mlruns
+    volumes:
+      - ./mlruns:/mlruns
+    # healthcheck:
+    #   test: ["CMD", "wget", "--spider", "--quiet", "http://localhost:5000/api/2.0/mlflow/experiments/list"]
+    #   interval: 10s
+    #   timeout: 5s
+    #   retries: 5
+    #   start_period: 20s
+
+  flask_app:
+    build: .
+    ports:
+      - "5002:5002"
+    environment:
+      - MLFLOW_TRACKING_URI=http://mlflow:5001
+    # depends_on:
+    #   mlflow:
+    #     condition: service_healthy
+    command: python main.py

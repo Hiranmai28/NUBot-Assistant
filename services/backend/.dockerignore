@@ -1,0 +1,7 @@
+*.env
+__pycache__/
+scraped_data/
+mlruns/
+mlflow.db/
+mlartifacts/
+logs/
